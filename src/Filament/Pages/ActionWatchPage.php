@@ -71,10 +71,10 @@ final class ActionWatchPage extends Page implements HasTable
                 TextColumn::make('average_duration')->label('Average')->numeric(decimalPlaces: 0)->suffix(' ms')->sortable(),
                 TextColumn::make('longest_duration')->label('Slowest')->numeric()->suffix(' ms')->sortable()->badge()
                     ->color(fn (int|string $state, ActionWatchRun $record): string => $this->colour((int) $state > Limits::for($record->name)->duration)),
-                TextColumn::make('most_queries')->label('Most queries')->numeric()->sortable()->badge()
+                TextColumn::make('most_queries')->label('Most queries')->wrapHeader()->numeric()->sortable()->badge()
                     ->color(fn (int|string $state, ActionWatchRun $record): string => $this->colour((int) $state > Limits::for($record->name)->queries)),
-                TextColumn::make('most_memory')->label('Most memory')->formatStateUsing(fn (mixed $state): string => Megabytes::format($state))->sortable(),
-                TextColumn::make('runs_over_limit')->label('Over limit')->numeric()->sortable(),
+                TextColumn::make('most_memory')->label('Most memory')->wrapHeader()->formatStateUsing(fn (mixed $state): string => Megabytes::format($state))->sortable(),
+                TextColumn::make('runs_over_limit')->label('Over limit')->wrapHeader()->numeric()->sortable(),
                 TextColumn::make('failed_runs')->label('Failed')->numeric()->sortable(),
                 TextColumn::make('created_at')->label('Last run')->since()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ]);
