@@ -1,6 +1,6 @@
 The MIT License (MIT)
 
-Copyright (c) atendwa <tendwa.am@gmail.com>
+Copyright (c) atendwa
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

@@ -4,35 +4,96 @@ declare(strict_types=1);
 
 namespace Atendwa\ActionWatch\Providers;
 
-use Atendwa\ActionWatch\Console\Commands\InstallActionWatch;
-use Atendwa\ActionWatch\Console\Commands\PruneActionWatchEntries;
-use Atendwa\ActionWatch\Listeners\AnalyseProcessMetrics;
-use Atendwa\ActionWatch\Models\ActionWatchAggregate;
-use Atendwa\ActionWatch\Policies\ActionWatchAggregatePolicy;
-use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Gate;
+use Atendwa\ActionWatch\Console\Commands\ShowActionsCommand;
+use Atendwa\ActionWatch\Listeners\WatchFilamentActions;
+use Atendwa\ActionWatch\Listeners\WatchLivewireCalls;
+use Atendwa\ActionWatch\Pulse\ActionsCard;
+use Atendwa\ActionWatch\Support\Settings;
+use Atendwa\ActionWatch\Support\Watcher;
+use Closure;
+use Filament\Actions\Action;
+use Filament\Actions\Events\ActionCalled;
+use Filament\Actions\Events\ActionCalling;
+use Illuminate\Contracts\Auth\Access\Gate;
+use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Pulse\Pulse;
+use Livewire\Component;
+use Livewire\Livewire;
+use Override;
+use Throwable;
 
-class ActionWatchServiceProvider extends ServiceProvider
+final class ActionWatchServiceProvider extends ServiceProvider
 {
+    #[Override]
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__ . '/../../config/action-watch.php', 'action-watch');
-        Gate::policy(ActionWatchAggregate::class, ActionWatchAggregatePolicy::class);
+
+        $this->app->scoped(WatchFilamentActions::class);
+        $this->app->scoped(WatchLivewireCalls::class);
+        $this->app->scoped(Watcher::class);
     }
 
-    public function boot(): void
+    public function boot(Dispatcher $events, Gate $gate): void
     {
-        $this->loadMigrationsFrom(__DIR__ . '/../../database/migrations');
+        $gate->define('viewActionWatch', fn (mixed $user = null): bool => $this->app->isLocal());
 
-        if ($this->app->runningInConsole()) {
-            $this->publishes([__DIR__ . '/../../database/migrations' => database_path('migrations')], 'migrations');
-            $this->publishes([__DIR__ . '/../../config/action-watch.php' => config_path('action-watch.php')], 'config');
+        when(config('action-watch.database'), fn () => $this->loadMigrationsFrom(__DIR__ . '/../../database/migrations'));
 
-            $this->commands(InstallActionWatch::class);
-        }
+        when($this->app->runningInConsole(), $this->registerForConsole(...));
 
-        $this->commands(PruneActionWatchEntries::class);
-        Event::subscribe(AnalyseProcessMetrics::class);
+        $this->app->booted(function (): void {
+            when(class_exists(Pulse::class), fn () => Livewire::component('action-watch.actions', ActionsCard::class));
+        });
+
+        when(Settings::isEnabled(), fn () => $this->watch($events));
+    }
+
+    private function watch(Dispatcher $events): void
+    {
+        $events->listen(QueryExecuted::class, fn () => $this->app->make(Watcher::class)->countQuery());
+
+        when(Settings::watches('filament'), fn () => $this->watchFilament($events));
+
+        when(class_exists(Livewire::class), fn () => $this->app->booted($this->watchLivewire(...)));
+    }
+
+    private function watchFilament(Dispatcher $events): void
+    {
+        $events->listen(ActionCalling::class, function (Action|ActionCalling $action): void {
+            $this->app->make(WatchFilamentActions::class)->start($action instanceof Action ? $action : $action->getAction());
+        });
+
+        $events->listen(ActionCalled::class, function (Action|ActionCalled $action): void {
+            $this->app->make(WatchFilamentActions::class)->finish($action instanceof Action ? $action : $action->getAction());
+        });
+    }
+
+    private function watchLivewire(): void
+    {
+        Livewire::listen('exception', function (mixed $component, Throwable $exception): void {
+            $this->app->make(WatchFilamentActions::class)->fail($exception);
+            $this->app->make(WatchLivewireCalls::class)->fail($exception);
+        });
+
+        when(Settings::watches('livewire'), fn () => Livewire::listen(
+            'call',
+            fn (Component $component, string $method): ?Closure => $this->app->make(WatchLivewireCalls::class)->start($component, $method),
+        ));
+    }
+
+    private function registerForConsole(): void
+    {
+        $this->publishesMigrations([
+            __DIR__ . '/../../database/migrations' => $this->app->databasePath('migrations'),
+        ], 'action-watch-migrations');
+
+        $this->publishes([
+            __DIR__ . '/../../config/action-watch.php' => $this->app->configPath('action-watch.php'),
+        ], 'action-watch-config');
+
+        $this->commands([ShowActionsCommand::class]);
     }
 }

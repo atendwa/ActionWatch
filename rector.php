@@ -1,22 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 use Rector\Config\RectorConfig;
 
-return RectorConfig::configure()->withImportNames(removeUnusedImports: true)->withRootFiles()
-    ->withPaths([__DIR__ . '/src'])->withPreparedSets(
-        true,
-        true,
-        true,
-        true,
-        true,
-        true,
-        true,
-        true,
-        true,
-        true,
-        true,
-        true,
-        true,
-        true,
-        true,
-    );
+return RectorConfig::configure()
+    ->withPreparedSets(deadCode: true, codeQuality: true, typeDeclarations: true)
+    ->withPaths([__DIR__ . '/src', __DIR__ . '/tests', __DIR__ . '/config', __DIR__ . '/database'])
+    ->withImportNames()
+    ->withPhpSets();

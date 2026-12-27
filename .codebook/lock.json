@@ -1,0 +1,30 @@
+{
+  "from-start-to-table": {
+    "src/Support/Watcher.php#Watcher.close": {
+      "hash": "52dc883299435520",
+      "code": "    private function close(Measurement $measurement): bool\n    {\n        $position = array_search($measurement, $this->running, true);\n\n        if ($position === false) {\n            return false;\n        }\n\n        $this->running = array_slice($this->running, 0, $position);\n\n        return true;\n    }"
+    },
+    "src/Support/Watcher.php#Watcher.keep": {
+      "hash": "c6e63b2b795007e3",
+      "code": "    private function keep(ActionMeasured $run): void\n    {\n        $this->measured[] = $run;\n\n        count($this->measured) < self::LARGEST_BUFFER\n            ? defer($this->flush(...), self::class, always: true)\n            : $this->flush();\n    }"
+    },
+    "src/Support/Watcher.php#Watcher.start": {
+      "hash": "7a22cad285e86276",
+      "code": "    public function start(string $name): Measurement\n    {\n        $this->noteMemory();\n        memory_reset_peak_usage();\n\n        return $this->running[] = new Measurement($name, hrtime(true), memory_get_usage(), $this->queries);\n    }"
+    }
+  },
+  "traps": {
+    "src/Filament/Pages/ActionWatchPage.php#ActionWatchPage.resolveTableRecord": {
+      "hash": "3a577eab2cce19b3",
+      "code": "    protected function resolveTableRecord(?string $key): ?ActionWatchRun\n    {\n        $run = ActionWatchRun::query()->find((int) $key);\n\n        return $run instanceof ActionWatchRun ? $this->totals()->where('name', $run->name)->first() : null;\n    }"
+    },
+    "src/Providers/ActionWatchServiceProvider.php#ActionWatchServiceProvider.watchFilament": {
+      "hash": "11297dfe7642e3b1",
+      "code": "    private function watchFilament(Dispatcher $events): void\n    {\n        $events->listen(ActionCalling::class, function (Action|ActionCalling $action): void {\n            $this->app->make(WatchFilamentActions::class)->start($action instanceof Action ? $action : $action->getAction());\n        });\n\n        $events->listen(ActionCalled::class, function (Action|ActionCalled $action): void {\n            $this->app->make(WatchFilamentActions::class)->finish($action instanceof Action ? $action : $action->getAction());\n        });\n    }"
+    },
+    "src/Support/Watcher.php#Watcher.start": {
+      "hash": "7a22cad285e86276",
+      "code": "    public function start(string $name): Measurement\n    {\n        $this->noteMemory();\n        memory_reset_peak_usage();\n\n        return $this->running[] = new Measurement($name, hrtime(true), memory_get_usage(), $this->queries);\n    }"
+    }
+  }
+}
