@@ -2,21 +2,62 @@
 
 declare(strict_types=1);
 
+use Filament\Support\Exceptions\Cancel;
+use Filament\Support\Exceptions\Halt;
+use Illuminate\Validation\ValidationException;
+
 return [
-    'constraints' => [
-        'max_queries_count' => env('ACTION_WATCH_MAX_QUERIES_COUNT', 5),
-        'max_peak_memory_usage_mbs' => env('ACTION_WATCH_MAX_PEAK_MEMORY_USAGE_MBS', 5),
-        'max_duration_milliseconds' => env('ACTION_WATCH_MAX_DURATION_MILLISECONDS', 1000),
+    'enabled' => env('ACTION_WATCH_ENABLED'),
+
+    'sample_rate' => (float) env('ACTION_WATCH_SAMPLE_RATE', 1),
+
+    'watch' => [
+        'filament' => env('ACTION_WATCH_FILAMENT', true),
+        'livewire' => env('ACTION_WATCH_LIVEWIRE', true),
     ],
-    'process_metrics_in_queue' => env('ACTION_WATCH_PROCESS_METRICS_IN_QUEUE', false),
-    'user_attribute' => env('ACTION_WATCH_USER_ATTRIBUTE', 'name'),
-    'retention_months' => env('ACTION_WATCH_RETENTION_MONTHS', 2),
-    'resource' => [
+
+    'limits' => [
+        'duration' => (int) env('ACTION_WATCH_MAX_DURATION', 1000),
+        'queries' => (int) env('ACTION_WATCH_MAX_QUERIES', 30),
+        'memory' => (int) env('ACTION_WATCH_MAX_MEMORY', 32),
+    ],
+
+    'overrides' => [],
+
+    'ignore' => [
+        'Atendwa\ActionWatch\Filament\*',
+        'Atendwa\ActionWatch\Pulse\*',
+        'Laravel\Pulse\*',
+        'Filament\Livewire\*',
+        '*::callMountedAction',
+        '*::unmountAction',
+        '*::mountAction',
+    ],
+
+    'ignore_exceptions' => [
+        ValidationException::class,
+        Cancel::class,
+        Halt::class,
+    ],
+
+    'database' => env('ACTION_WATCH_DATABASE', true),
+
+    'retention_days' => (int) env('ACTION_WATCH_RETENTION_DAYS', 30),
+
+    'user' => [
+        'store' => env('ACTION_WATCH_STORE_USER', true),
+        'title_attribute' => 'name',
+    ],
+
+    'page' => [
+        'navigation' => true,
         'cluster' => null,
-        'icon' => 'heroicon-o-cog',
-        'active_icon' => 'heroicon-s-cog',
         'group' => null,
-        'sort' => 0,
-        'record_title_attribute' => 'key',
+        'parent_item' => null,
+        'sort' => null,
+        'label' => null,
+        'icon' => 'heroicon-o-chart-bar',
+        'active_icon' => null,
+        'slug' => null,
     ],
 ];
