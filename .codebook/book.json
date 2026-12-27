@@ -1,0 +1,15 @@
+{
+  "title": "Action Watch",
+  "slug": "action-watch",
+  "mode": "documentation",
+  "type": "package",
+  "public": true,
+  "summary": "How an action is measured, and what to know before you change that.",
+  "color": "amber",
+  "source": ["src", "config", "database", "resources", "tests", "composer.json", "README.md"],
+  "reader_knows": ["laravel", "filament"],
+  "parts": [
+    { "title": "Start here", "chapters": ["what-it-is", "from-start-to-table"] },
+    { "title": "Before you change something", "chapters": ["traps", "releasing"] }
+  ]
+}
