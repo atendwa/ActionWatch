@@ -13,6 +13,10 @@ feeds Laravel Pulse.
 
 Laravel Debugbar shows one request at a time, on your own machine. Action Watch adds up every run of an action, on any server where you turn it on.
 
+<img class="filament-hidden" src="https://raw.githubusercontent.com/atendwa/action-watch/develop/art/cover.jpg" alt="Action Watch for Laravel and Filament">
+
+![The actions of the last day, with their time, queries and memory](https://raw.githubusercontent.com/atendwa/action-watch/develop/art/actions.jpg)
+
 ## Requirements
 
 - PHP 8.3 or newer

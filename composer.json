@@ -17,6 +17,10 @@
         "filament-plugin"
     ],
     "homepage": "https://github.com/atendwa/action-watch",
+    "support": {
+        "issues": "https://github.com/atendwa/action-watch/issues",
+        "source": "https://github.com/atendwa/action-watch"
+    },
     "license": "MIT",
     "authors": [
         {
